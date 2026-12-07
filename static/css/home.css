@@ -1,0 +1,441 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap');
+
+:root {
+    --obsidian: #030407;
+    --midnight: #090d16;
+    --glass: rgba(10, 14, 24, 0.52);
+    --glass-heavy: rgba(8, 11, 20, 0.78);
+    --gold: #e5c171;
+    --gold-bright: #fff0c2;
+    --gold-deep: #9c7228;
+    --gold-grad: linear-gradient(120deg, #fff1c7 0%, #e5c171 35%, #b58534 70%, #fff1c7 100%);
+    --white: #f8f6f1;
+    --muted: #a1a9ba;
+    --border: rgba(229, 193, 113, 0.25);
+    --border-glow: rgba(255, 240, 194, 0.6);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--obsidian);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* ================= FULLSCREEN 3D DIAMOND BACKGROUND ================= */
+#diamond-bg {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 45%, rgba(229, 193, 113, 0.10) 0%, rgba(120, 190, 255, 0.05) 35%, #030407 75%);
+}
+
+.page-content {
+    position: relative;
+    z-index: 2;
+}
+
+/* ================= ROYAL TOP TICKER ================= */
+.royal-ticker {
+    width: 100%;
+    background: rgba(5, 7, 13, 0.88);
+    border-bottom: 1px solid rgba(229, 193, 113, 0.18);
+    padding: 9px 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.ticker-track {
+    display: inline-block;
+    animation: tickerMove 28s linear infinite;
+    font-size: 11px;
+    letter-spacing: 3.5px;
+    color: var(--gold);
+    text-transform: uppercase;
+}
+
+.ticker-track span {
+    margin: 0 36px;
+}
+
+@keyframes tickerMove {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* ================= FLOATING ROYAL NAVBAR ================= */
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding: 18px 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(4, 6, 12, 0.62);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    font-family: 'Cinzel', serif;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-gem {
+    color: var(--gold);
+    font-size: 20px;
+}
+
+.logo span {
+    background: var(--gold-grad);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: goldShimmer 5s linear infinite;
+}
+
+nav {
+    display: flex;
+    gap: 36px;
+}
+
+nav a {
+    font-size: 12px;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: var(--gold-bright);
+    text-shadow: 0 0 12px rgba(229, 193, 113, 0.6);
+}
+
+.vault-btn {
+    padding: 11px 26px;
+    border-radius: 30px;
+    border: 1px solid var(--border-glow);
+    background: rgba(229, 193, 113, 0.08);
+    color: var(--gold-bright);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: 0.35s;
+}
+
+.vault-btn:hover {
+    background: var(--gold-grad);
+    color: #05070c;
+    box-shadow: 0 0 28px rgba(229, 193, 113, 0.45);
+}
+
+/* ================= HERO SECTION ================= */
+.hero {
+    min-height: calc(100vh - 115px);
+    padding: 70px 8% 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.royal-crest {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 22px;
+    border-radius: 40px;
+    border: 1px solid var(--border);
+    background: rgba(8, 12, 22, 0.55);
+    backdrop-filter: blur(12px);
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--gold-bright);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+}
+
+.hero h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(42px, 6vw, 82px);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: 2px;
+    max-width: 950px;
+    text-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
+}
+
+.hero h1 span {
+    background: var(--gold-grad);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: goldShimmer 4.5s linear infinite;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 600;
+}
+
+@keyframes goldShimmer {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+}
+
+.hero-sub {
+    margin-top: 24px;
+    max-width: 640px;
+    font-size: 16px;
+    line-height: 1.85;
+    color: #cfd5e2;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9);
+}
+
+.hero-actions {
+    margin-top: 38px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.btn-royal-gold {
+    position: relative;
+    overflow: hidden;
+    padding: 16px 38px;
+    border-radius: 6px;
+    background: var(--gold-grad);
+    background-size: 200% auto;
+    color: #05070c;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    box-shadow: 0 10px 35px rgba(229, 193, 113, 0.32);
+    transition: 0.35s;
+}
+
+.btn-royal-gold:hover {
+    background-position: right center;
+    transform: translateY(-3px);
+    box-shadow: 0 16px 45px rgba(229, 193, 113, 0.52);
+}
+
+.btn-royal-glass {
+    padding: 16px 38px;
+    border-radius: 6px;
+    border: 1px solid var(--border-glow);
+    background: rgba(10, 15, 28, 0.55);
+    backdrop-filter: blur(14px);
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: 0.35s;
+}
+
+.btn-royal-glass:hover {
+    background: rgba(229, 193, 113, 0.14);
+    border-color: var(--gold-bright);
+    transform: translateY(-3px);
+}
+
+/* ================= LIVE LUXURY METRICS BAR ================= */
+.metrics-bar {
+    margin-top: 75px;
+    width: 100%;
+    max-width: 1050px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--glass);
+    backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+}
+
+.metric-item {
+    border-right: 1px solid rgba(229, 193, 113, 0.18);
+    padding: 6px 15px;
+}
+
+.metric-item:last-child {
+    border-right: none;
+}
+
+.metric-item h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 26px;
+    color: var(--gold-bright);
+}
+
+.metric-item p {
+    margin-top: 6px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* ================= ROYAL PILLARS SECTION ================= */
+.royal-section {
+    padding: 100px 8%;
+    text-align: center;
+}
+
+.section-label {
+    font-size: 11px;
+    letter-spacing: 4.5px;
+    color: var(--gold);
+    text-transform: uppercase;
+}
+
+.royal-section h2 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(30px, 4vw, 48px);
+    margin: 16px 0 55px;
+    font-weight: 600;
+}
+
+.royal-section h2 span {
+    color: var(--gold);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+}
+
+.pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    max-width: 1250px;
+    margin: auto;
+}
+
+.royal-card {
+    position: relative;
+    background: var(--glass-heavy);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 44px 34px;
+    text-align: left;
+    transition: transform 0.25s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.6);
+}
+
+.royal-card::before {
+    content: "";
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 18px;
+    height: 18px;
+    border-top: 1.5px solid var(--gold);
+    border-left: 1.5px solid var(--gold);
+    opacity: 0.6;
+}
+
+.royal-card::after {
+    content: "";
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    width: 18px;
+    height: 18px;
+    border-bottom: 1.5px solid var(--gold);
+    border-right: 1.5px solid var(--gold);
+    opacity: 0.6;
+}
+
+.royal-card:hover {
+    border-color: var(--border-glow);
+    box-shadow: 0 25px 65px rgba(229, 193, 113, 0.18);
+}
+
+.card-num {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--gold);
+}
+
+.card-icon {
+    font-size: 38px;
+    color: var(--gold-bright);
+    margin: 18px 0 14px;
+}
+
+.royal-card h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 21px;
+    margin-bottom: 14px;
+    color: var(--white);
+}
+
+.royal-card p {
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.8;
+}
+
+/* ================= FOOTER ================= */
+footer {
+    text-align: center;
+    padding: 55px 20px;
+    background: rgba(3, 4, 8, 0.88);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+}
+
+footer .logo {
+    justify-content: center;
+    margin-bottom: 14px;
+}
+
+footer p {
+    color: var(--muted);
+    font-size: 12.5px;
+    letter-spacing: 1.5px;
+}
+
+@media (max-width: 900px) {
+    .metrics-bar { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .metric-item { border-right: none; }
+    .pillars-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+    .navbar { flex-direction: column; gap: 14px; }
+    nav { gap: 18px; flex-wrap: wrap; justify-content: center; }
+    .metrics-bar { grid-template-columns: 1fr; }
+}

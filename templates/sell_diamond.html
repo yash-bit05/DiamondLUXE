@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sell Diamond | Diamond Luxe</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <canvas id="diamond-bg"></canvas>
+<header class="navbar">
+    <div class="logo"><a href="/dashboard">DIAMOND<span>LUXE.</span></a></div>
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/predict">Predict</a>
+        <a href="/buy">Buy</a>
+        <a href="/sell" style="color: var(--gold);">Sell</a>
+        <a href="/inventory">Inventory</a>
+    </nav>
+    <button class="nav-btn" onclick="logout()">Logout</button>
+</header>
+
+<div class="page-container">
+    <div class="page-header">
+        <h1>Sell Your <span>Diamond</span></h1>
+        <div class="currency-toggle">
+            <button id="btnINR" class="active" onclick="setCurrency('INR')">₹ INR</button>
+            <button id="btnUSD" onclick="setCurrency('USD')">$ USD</button>
+        </div>
+    </div>
+
+    <form id="sellForm" class="prediction-form" enctype="multipart/form-data">
+        <h2>01. Listing Details & Photo</h2>
+        <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="form-group">
+                <label>Diamond Title</label>
+                <input type="text" name="title" placeholder="e.g. 1.5ct GIA Round Solitaire" required>
+            </div>
+            <div class="form-group">
+                <label>Upload Diamond Picture (JPG/PNG)</label>
+                <input type="file" name="image" accept="image/*" required>
+            </div>
+        </div>
+
+        <h2>02. Diamond Specifications (For AI Valuation)</h2>
+        <div class="form-grid">
+            <div class="form-group"><label>Carat</label><input type="number" name="Carat" step="any" min="0.01" required></div>
+            <div class="form-group"><label>Shape</label>
+                <select name="Shape" required><option value="">Select</option><option>Round</option><option>Oval</option><option>Princess</option><option>Emerald</option><option>Pear</option><option>Cushion</option><option>Radiant</option><option>Marquise</option><option>Heart</option></select>
+            </div>
+            <div class="form-group"><label>Origin</label>
+                <select name="Origin" required><option value="">Select</option><option>Natural</option><option>Lab-Grown</option></select>
+            </div>
+            <div class="form-group"><label>Cut</label>
+                <select name="Cut" required><option value="">Select</option><option>Excellent</option><option>Very Good</option><option>Good</option><option>Fair</option></select>
+            </div>
+            <div class="form-group"><label>Color</label>
+                <select name="Color" required><option value="">Select</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option><option>J</option></select>
+            </div>
+            <div class="form-group"><label>Clarity</label>
+                <select name="Clarity" required><option value="">Select</option><option>IF</option><option>VVS1</option><option>VVS2</option><option>VS1</option><option>VS2</option><option>SI1</option><option>SI2</option><option>I1</option></select>
+            </div>
+            <div class="form-group"><label>Polish</label>
+                <select name="Polish" required><option value="">Select</option><option>Excellent</option><option>Very Good</option><option>Good</option></select>
+            </div>
+            <div class="form-group"><label>Symmetry</label>
+                <select name="Symmetry" required><option value="">Select</option><option>Excellent</option><option>Very Good</option><option>Good</option></select>
+            </div>
+            <div class="form-group"><label>Fluorescence</label>
+                <select name="Fluorescence" required><option value="">Select</option><option>Faint</option><option>Medium</option><option>Strong</option><option>Very Strong</option></select>
+            </div>
+            <div class="form-group"><label>Depth (%)</label><input type="number" name="Depth" step="any" required></div>
+            <div class="form-group"><label>Table (%)</label><input type="number" name="Table" step="any" required></div>
+            <div class="form-group"><label>Length (mm)</label><input type="number" name="Length (mm)" step="any" required></div>
+            <div class="form-group"><label>Width (mm)</label><input type="number" name="Width (mm)" step="any" required></div>
+            <div class="form-group"><label>Height (mm)</label><input type="number" name="Height (mm)" step="any" required></div>
+            <div class="form-group"><label>Length to Width Ratio</label><input type="number" name="Length_to_width Ratio" step="any" required></div>
+            <div class="form-group"><label>Girdle</label>
+                <select name="Girdle" required><option value="">Select</option><option>Extremely Thin</option><option>Very Thin</option><option>Thin</option><option>Medium</option><option>Slightly Thick</option><option>Thick</option><option>Very Thick</option></select>
+            </div>
+            <div class="form-group"><label>Culet</label>
+                <select name="Culet" required><option value="">Select</option><option>Very Small</option><option>Small</option><option>Medium</option><option>Large</option></select>
+            </div>
+            <div class="form-group"><label>Certification</label>
+                <select name="Certification" required><option value="">Select</option><option>GIA</option><option>IGI</option><option>HRD</option><option>Other</option></select>
+            </div>
+        </div>
+
+        <!-- Step: AI Price Check + Custom Price -->
+        <h2>03. AI Price Suggestion & Your Selling Price</h2>
+        <div style="display:flex; gap:15px; align-items:center; flex-wrap:wrap; margin-bottom:20px;">
+            <button type="button" class="outline-btn" onclick="getAIEstimate()">Check AI Suggested Price</button>
+            <div id="aiPriceDisplay" style="color:var(--gold); font-size:20px; font-weight:700;"></div>
+        </div>
+
+        <div class="form-group" style="max-width:400px; margin-bottom:25px;">
+            <label>Your Custom Selling Price (in ₹ INR) — Leave blank to use AI price</label>
+            <input type="number" id="customPriceInput" name="custom_price" step="any" placeholder="Enter custom price in ₹">
+        </div>
+
+        <button type="submit" class="gold-btn predict-btn">List Diamond For Sale →</button>
+        <div id="sellMessage" class="message"></div>
+    </form>
+</div>
+
+<script>
+let currentCurrency = "INR";
+let lastEstimate = null;
+
+function setCurrency(curr) {
+    currentCurrency = curr;
+    document.getElementById("btnINR").classList.toggle("active", curr === "INR");
+    document.getElementById("btnUSD").classList.toggle("active", curr === "USD");
+    if (lastEstimate) showEstimate();
+}
+
+function showEstimate() {
+    const text = currentCurrency === "USD"
+        ? `AI Suggested: $ ${Number(lastEstimate.ai_price_usd).toLocaleString("en-US")}`
+        : `AI Suggested: ₹ ${Number(lastEstimate.ai_price_inr).toLocaleString("en-IN")}`;
+    document.getElementById("aiPriceDisplay").innerText = text;
+}
+
+async function getAIEstimate() {
+    const form = document.getElementById("sellForm");
+    const res = await fetch("/diamond/estimate", { method: "POST", body: new FormData(form) });
+    const data = await res.json();
+    if (!res.ok) { alert(data.message); return; }
+    lastEstimate = data;
+    showEstimate();
+    if (!document.getElementById("customPriceInput").value) {
+        document.getElementById("customPriceInput").value = data.ai_price_inr;
+    }
+}
+
+document.getElementById("sellForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const res = await fetch("/diamond/sell", { method: "POST", body: new FormData(this) });
+    const data = await res.json();
+    document.getElementById("sellMessage").innerText = data.message;
+    if (res.ok) {
+        setTimeout(() => window.location.href = "/buy", 1200);
+    }
+});
+
+async function logout() {
+    await fetch("/user/logout", { method: "POST" });
+    window.location.href = "/login";
+}
+</script>
+    <script src="/static/js/royal3d.js"></script>
+</body>
+</html>

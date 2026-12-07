@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Inventory | Diamond Luxe</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <canvas id="diamond-bg"></canvas>
+<header class="navbar">
+    <div class="logo"><a href="/dashboard">DIAMOND<span>LUXE.</span></a></div>
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/predict">Predict</a>
+        <a href="/buy">Buy</a>
+        <a href="/sell">Sell</a>
+        <a href="/inventory" style="color: var(--gold);">My Inventory</a>
+    </nav>
+    <button class="nav-btn" onclick="logout()">Logout</button>
+</header>
+
+<div class="page-container">
+    <div class="page-header">
+        <h1>My Listed <span>Diamonds</span></h1>
+        <a href="/sell" class="gold-btn btn-sm">+ Sell New Diamond</a>
+    </div>
+
+    <div class="filter-bar">
+        <input type="text" id="iSearch" placeholder="Search your title, shape, cert...">
+        <select id="iStatus">
+            <option value="">All Status</option>
+            <option value="Available">Available</option>
+            <option value="Sold">Sold</option>
+        </select>
+        <button class="gold-btn btn-sm" onclick="loadInventory()">Filter</button>
+    </div>
+
+    <div class="panel-card">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Title</th><th>Specs</th><th>AI Price</th><th>Selling Price</th><th>Status</th><th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="invBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+async function loadInventory() {
+    const params = new URLSearchParams({ mine_only: "true" });
+    const q = document.getElementById("iSearch").value;
+    const status = document.getElementById("iStatus").value;
+    if (q) params.append("q", q);
+    if (status) params.append("status", status);
+
+    const res = await fetch("/diamond/list?" + params.toString());
+    if (!res.ok) { window.location.href = "/login"; return; }
+    const data = await res.json();
+
+    document.getElementById("invBody").innerHTML = (data.diamonds || []).map(d => `
+        <tr>
+            <td>#${d.diamond_id}</td>
+            <td>${d.title}</td>
+            <td>${d.Carat}ct ${d.Shape} (${d.Color}/${d.Clarity})</td>
+            <td>₹ ${Number(d.ai_predicted_price).toLocaleString("en-IN")}</td>
+            <td style="color:var(--gold); font-weight:600;">₹ ${Number(d.custom_price).toLocaleString("en-IN")}</td>
+            <td><span class="badge ${d.status === 'Available' ? 'badge-available' : 'badge-sold'}">${d.status}</span></td>
+            <td>
+                <button class="btn-sm btn-edit" onclick="editDiamond(${d.diamond_id}, '${d.title.replace(/'/g, "\\'")}', ${d.custom_price}, '${d.status}')">Edit</button>
+                <button class="btn-sm btn-danger" onclick="deleteDiamond(${d.diamond_id})">Delete</button>
+            </td>
+        </tr>
+    `).join("") || "<tr><td colspan='7'>You haven't listed any diamonds for sale yet.</td></tr>";
+}
+
+async function editDiamond(id, oldTitle, oldPrice, oldStatus) {
+    const title = prompt("Update Title:", oldTitle);
+    if (title === null) return;
+    const price = prompt("Update Selling Price (INR):", oldPrice);
+    if (price === null) return;
+    const status = prompt("Update Status (Available / Sold):", oldStatus);
+    if (status === null) return;
+
+    const formData = new FormData();
+    formData.append("title", title);
+    formData.append("custom_price", price);
+    formData.append("status", status);
+
+    const res = await fetch(`/diamond/update/${id}`, { method: "PUT", body: formData });
+    const data = await res.json();
+    alert(data.message);
+    if (res.ok) loadInventory();
+}
+
+async function deleteDiamond(id) {
+    if (!confirm("Delete this diamond record permanently?")) return;
+    const res = await fetch(`/diamond/delete/${id}`, { method: "DELETE" });
+    const data = await res.json();
+    alert(data.message);
+    if (res.ok) loadInventory();
+}
+
+async function logout() {
+    await fetch("/user/logout", { method: "POST" });
+    window.location.href = "/login";
+}
+
+loadInventory();
+</script>
+    <script src="/static/js/royal3d.js"></script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predict Price | Diamond Luxe</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <canvas id="diamond-bg"></canvas>
+<header class="navbar">
+    <div class="logo"><a href="/dashboard">DIAMOND<span>LUXE.</span></a></div>
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/predict" style="color: var(--gold);">Predict</a>
+        <a href="/buy">Buy</a>
+        <a href="/sell">Sell</a>
+        <a href="/inventory">Inventory</a>
+    </nav>
+    <button class="nav-btn" onclick="logout()">Logout</button>
+</header>
+
+<div class="page-container">
+    <div class="page-header">
+        <h1>Diamond Price <span>Estimator</span></h1>
+        <div class="currency-toggle">
+            <button id="btnINR" class="active" onclick="setCurrency('INR')">₹ INR</button>
+            <button id="btnUSD" onclick="setCurrency('USD')">$ USD</button>
+        </div>
+    </div>
+
+    <form id="predictionForm" class="prediction-form">
+        <h2>01. Diamond Characteristics</h2>
+        <div class="form-grid">
+            <div class="form-group"><label>Carat</label><input type="number" name="Carat" step="any" min="0.01" required></div>
+            <div class="form-group"><label>Shape</label>
+                <select name="Shape" required>
+                    <option value="">Select</option><option>Round</option><option>Oval</option><option>Princess</option>
+                    <option>Emerald</option><option>Pear</option><option>Cushion</option><option>Radiant</option><option>Marquise</option><option>Heart</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Origin</label>
+                <select name="Origin" required><option value="">Select</option><option>Natural</option><option>Lab-Grown</option></select>
+            </div>
+            <div class="form-group"><label>Cut</label>
+                <select name="Cut" required><option value="">Select</option><option>Excellent</option><option>Very Good</option><option>Good</option><option>Fair</option></select>
+            </div>
+            <div class="form-group"><label>Color</label>
+                <select name="Color" required><option value="">Select</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option><option>J</option></select>
+            </div>
+            <div class="form-group"><label>Clarity</label>
+                <select name="Clarity" required><option value="">Select</option><option>IF</option><option>VVS1</option><option>VVS2</option><option>VS1</option><option>VS2</option><option>SI1</option><option>SI2</option><option>I1</option></select>
+            </div>
+            <div class="form-group"><label>Polish</label>
+                <select name="Polish" required><option value="">Select</option><option>Excellent</option><option>Very Good</option><option>Good</option></select>
+            </div>
+            <div class="form-group"><label>Symmetry</label>
+                <select name="Symmetry" required><option value="">Select</option><option>Excellent</option><option>Very Good</option><option>Good</option></select>
+            </div>
+            <div class="form-group"><label>Fluorescence</label>
+                <select name="Fluorescence" required><option value="">Select</option><option>Faint</option><option>Medium</option><option>Strong</option><option>Very Strong</option></select>
+            </div>
+        </div>
+
+        <h2>02. Measurements & Certification</h2>
+        <div class="form-grid">
+            <div class="form-group"><label>Depth (%)</label><input type="number" name="Depth" step="any" required></div>
+            <div class="form-group"><label>Table (%)</label><input type="number" name="Table" step="any" required></div>
+            <div class="form-group"><label>Length (mm)</label><input type="number" name="Length (mm)" step="any" required></div>
+            <div class="form-group"><label>Width (mm)</label><input type="number" name="Width (mm)" step="any" required></div>
+            <div class="form-group"><label>Height (mm)</label><input type="number" name="Height (mm)" step="any" required></div>
+            <div class="form-group"><label>Length to Width Ratio</label><input type="number" name="Length_to_width Ratio" step="any" required></div>
+            <div class="form-group"><label>Girdle</label>
+                <select name="Girdle" required><option value="">Select</option><option>Extremely Thin</option><option>Very Thin</option><option>Thin</option><option>Medium</option><option>Slightly Thick</option><option>Thick</option><option>Very Thick</option></select>
+            </div>
+            <div class="form-group"><label>Culet</label>
+                <select name="Culet" required><option value="">Select</option><option>Very Small</option><option>Small</option><option>Medium</option><option>Large</option></select>
+            </div>
+            <div class="form-group"><label>Certification</label>
+                <select name="Certification" required><option value="">Select</option><option>GIA</option><option>IGI</option><option>HRD</option><option>Other</option></select>
+            </div>
+        </div>
+
+        <button type="submit" class="gold-btn predict-btn">Calculate & Save Prediction →</button>
+        <div id="resultBox" class="result-box"></div>
+    </form>
+
+    <!-- Compare Box -->
+    <div id="comparePanel" class="panel-card" style="display:none; margin-top:30px;">
+        <h3>Side-by-Side Comparison</h3>
+        <div id="compareContent" class="table-responsive"></div>
+    </div>
+
+    <!-- Prediction History -->
+    <div class="panel-card" style="margin-top:35px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h3>Prediction History</h3>
+            <button class="gold-btn btn-sm" onclick="compareSelected()">Select(2) For Compare</button>
+        </div>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Select</th><th>Date</th><th>Carat</th><th>Shape</th><th>4Cs (Cut/Col/Cla)</th><th>Estimated Price</th><th>Quotation</th></tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentCurrency = "INR";
+let lastResult = null;
+let historyList = [];
+
+function formatPrice(inr, usd) {
+    if (currentCurrency === "USD") return "$ " + Number(usd || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    return "₹ " + Number(inr || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
+
+function setCurrency(curr) {
+    currentCurrency = curr;
+    document.getElementById("btnINR").classList.toggle("active", curr === "INR");
+    document.getElementById("btnUSD").classList.toggle("active", curr === "USD");
+    if (lastResult) renderResult(lastResult);
+    renderHistory();
+}
+
+function renderResult(res) {
+    document.getElementById("resultBox").innerHTML = `
+        <p>ESTIMATED DIAMOND VALUE (${currentCurrency})</p>
+        <h2>${formatPrice(res.predicted_price_inr, res.predicted_price_usd)}</h2>
+        <a href="/predict/quotation/${res.prediction_id}" class="gold-btn btn-sm" style="margin-top:10px;">Download PDF Quotation</a>
+    `;
+}
+
+document.getElementById("predictionForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const res = await fetch("/predict/", { method: "POST", body: new FormData(this) });
+    const data = await res.json();
+    if (!res.ok) { alert(data.message); return; }
+    lastResult = data;
+    renderResult(data);
+    await loadHistory();
+});
+
+async function loadHistory() {
+    const res = await fetch("/predict/history");
+    if (!res.ok) return;
+    const data = await res.json();
+    historyList = data.history || [];
+    renderHistory();
+}
+
+function renderHistory() {
+    document.getElementById("historyBody").innerHTML = historyList.map(h => `
+        <tr>
+            <td><input type="checkbox" class="cmp-chk" value="${h.prediction_id}" style="width:auto;"></td>
+            <td>${(h.created_at || "").split(" ")[0]}</td>
+            <td>${h.Carat} ct</td>
+            <td>${h.Shape}</td>
+            <td>${h.Cut} / ${h.Color} / ${h.Clarity}</td>
+            <td style="color:var(--gold); font-weight:600;">${formatPrice(h.Predicted_Price, h.predicted_price_usd)}</td>
+            <td><a href="/predict/quotation/${h.prediction_id}" class="outline-btn btn-sm">PDF Download</a></td>
+        </tr>
+    `).join("") || "<tr><td colspan='7'>No predictions saved yet.</td></tr>";
+}
+
+async function compareSelected() {
+    const checked = Array.from(document.querySelectorAll(".cmp-chk:checked")).map(c => c.value);
+    if (checked.length !== 2) { alert("Please select exactly 2 predictions to compare."); return; }
+    const res = await fetch(`/predict/compare?id1=${checked[0]}&id2=${checked[1]}`);
+    const data = await res.json();
+    if (!data.compared || data.compared.length < 2) return;
+    const [a, b] = data.compared;
+    document.getElementById("comparePanel").style.display = "block";
+    document.getElementById("compareContent").innerHTML = `
+        <table class="data-table">
+            <thead><tr><th>Feature</th><th>Prediction #${a.prediction_id}</th><th>Prediction #${b.prediction_id}</th></tr></thead>
+            <tbody>
+                <tr><td>Carat</td><td>${a.Carat} ct</td><td>${b.Carat} ct</td></tr>
+                <tr><td>Shape / Origin</td><td>${a.Shape} (${a.Origin})</td><td>${b.Shape} (${b.Origin})</td></tr>
+                <tr><td>Cut / Color / Clarity</td><td>${a.Cut} / ${a.Color} / ${a.Clarity}</td><td>${b.Cut} / ${b.Color} / ${b.Clarity}</td></tr>
+                <tr><td>Certification</td><td>${a.Certification}</td><td>${b.Certification}</td></tr>
+                <tr><td><strong>Estimated Price</strong></td><td style="color:var(--gold);"><strong>${formatPrice(a.Predicted_Price, a.predicted_price_usd)}</strong></td><td style="color:var(--gold);"><strong>${formatPrice(b.Predicted_Price, b.predicted_price_usd)}</strong></td></tr>
+            </tbody>
+        </table>
+    `;
+}
+
+async function logout() {
+    await fetch("/user/logout", { method: "POST" });
+    window.location.href = "/login";
+}
+
+loadHistory();
+</script>
+    <script src="/static/js/royal3d.js"></script>
+</body>
+</html>

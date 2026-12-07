@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buy Diamonds | Diamond Luxe</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <canvas id="diamond-bg"></canvas>
+<header class="navbar">
+    <div class="logo"><a href="/dashboard">DIAMOND<span>LUXE.</span></a></div>
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/predict">Predict</a>
+        <a href="/buy" style="color: var(--gold);">Buy</a>
+        <a href="/sell">Sell</a>
+        <a href="/inventory">Inventory</a>
+    </nav>
+    <button class="nav-btn" onclick="logout()">Logout</button>
+</header>
+
+<div class="page-container">
+    <div class="page-header">
+        <h1>Buy <span>Diamonds</span></h1>
+        <div class="currency-toggle">
+            <button id="btnINR" class="active" onclick="setCurrency('INR')">₹ INR</button>
+            <button id="btnUSD" onclick="setCurrency('USD')">$ USD</button>
+        </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="filter-bar">
+        <input type="text" id="fSearch" placeholder="Search title, shape, cert...">
+        <input type="number" id="fMinCarat" placeholder="Min Carat" step="0.1">
+        <input type="number" id="fMaxCarat" placeholder="Max Carat" step="0.1">
+        <select id="fColor">
+            <option value="">All Colors</option>
+            <option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option><option>J</option>
+        </select>
+        <select id="fClarity">
+            <option value="">All Clarity</option>
+            <option>IF</option><option>VVS1</option><option>VVS2</option><option>VS1</option><option>VS2</option><option>SI1</option><option>SI2</option>
+        </select>
+        <button class="gold-btn btn-sm" onclick="loadDiamonds()">Apply Filter</button>
+    </div>
+
+    <div id="diamondGrid" class="diamond-grid"></div>
+</div>
+
+<script>
+let currentCurrency = "INR";
+let diamondsData = [];
+
+function formatPrice(inr, usd) {
+    if (currentCurrency === "USD") return "$ " + Number(usd).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    return "₹ " + Number(inr).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
+
+function setCurrency(curr) {
+    currentCurrency = curr;
+    document.getElementById("btnINR").classList.toggle("active", curr === "INR");
+    document.getElementById("btnUSD").classList.toggle("active", curr === "USD");
+    renderDiamonds();
+}
+
+async function loadDiamonds() {
+    const params = new URLSearchParams({ status: "Available" });
+    const q = document.getElementById("fSearch").value;
+    const minC = document.getElementById("fMinCarat").value;
+    const maxC = document.getElementById("fMaxCarat").value;
+    const color = document.getElementById("fColor").value;
+    const clarity = document.getElementById("fClarity").value;
+
+    if (q) params.append("q", q);
+    if (minC) params.append("min_carat", minC);
+    if (maxC) params.append("max_carat", maxC);
+    if (color) params.append("color", color);
+    if (clarity) params.append("clarity", clarity);
+
+    const res = await fetch("/diamond/list?" + params.toString());
+    const data = await res.json();
+    diamondsData = data.diamonds;
+    renderDiamonds();
+}
+
+function renderDiamonds() {
+    const grid = document.getElementById("diamondGrid");
+    if (!diamondsData.length) {
+        grid.innerHTML = "<p style='color:var(--muted);'>No available diamonds match your filter.</p>";
+        return;
+    }
+    grid.innerHTML = diamondsData.map(d => `
+        <div class="diamond-card">
+            <img src="${d.image_path}" onerror="this.src='https://via.placeholder.com/400x250/111722/d6b36a?text=Diamond+Luxe'">
+            <div class="diamond-card-body">
+                <div>
+                    <h3>${d.title}</h3>
+                    <div class="diamond-specs">
+                        ${d.Carat} ct • ${d.Shape} • ${d.Origin}<br>
+                        Cut: ${d.Cut} | Color: ${d.Color} | Clarity: ${d.Clarity}<br>
+                        Cert: ${d.Certification} | Seller: ${d.seller_name}
+                    </div>
+                </div>
+                <div>
+                    <small style="color:var(--muted);">AI Est: ${formatPrice(d.ai_predicted_price, d.ai_price_usd)}</small>
+                    <div class="price-tag">${formatPrice(d.custom_price, d.custom_price_usd)}</div>
+                    <button class="gold-btn full-btn" onclick="buyNow(${d.diamond_id})">Buy Now →</button>
+                </div>
+            </div>
+        </div>
+    `).join("");
+}
+
+async function buyNow(id) {
+    if (!confirm("Confirm purchase of this diamond?")) return;
+    const res = await fetch(`/diamond/buy/${id}`, { method: "POST" });
+    const data = await res.json();
+    alert(data.message);
+    if (res.ok) loadDiamonds();
+}
+
+async function logout() {
+    await fetch("/user/logout", { method: "POST" });
+    window.location.href = "/login";
+}
+
+loadDiamonds();
+</script>
+    <script src="/static/js/royal3d.js"></script>
+</body>
+</html>

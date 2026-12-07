@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Diamond Luxe</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <canvas id="diamond-bg"></canvas>
+
+<header class="navbar">
+    <div class="logo"><a href="/">DIAMOND<span>LUXE.</span></a></div>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/register">Register</a>
+    </nav>
+</header>
+
+<div class="auth-wrapper">
+    <div class="auth-box">
+        <h2>Welcome Back</h2>
+        <p class="sub">Login to access your Diamond Luxe dashboard.</p>
+
+        <form id="loginForm">
+            <input type="email" name="email" placeholder="Email Address" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit" class="gold-btn full-btn">Login →</button>
+        </form>
+
+        <div id="loginMessage" class="message"></div>
+
+        <div class="auth-links">
+            <a href="/forgot-password">Forgot Password?</a>
+            <a href="/register">Create New Account</a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const res = await fetch("/user/login", { method: "POST", body: formData });
+    const data = await res.json();
+    document.getElementById("loginMessage").innerText = data.message;
+    if (res.ok) {
+        window.location.href = "/dashboard";
+    }
+});
+</script>
+    
+    <script src="/static/js/royal3d.js"></script>
+</body>
+</html>

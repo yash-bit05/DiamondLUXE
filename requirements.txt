@@ -1,0 +1,23 @@
+fastapi
+uvicorn
+mysql-connector-python
+pandas
+numpy
+scikit-learn==1.6.1
+joblib
+python-multipart
+itsdangerous
+jinja2
+fpdf2
+
+
+# steps to clear WAY !
+
+# run APP.py :
+#             python -m uvicorn App:app --reload
+
+# how to activate :
+#                  .\venv\Scripts\Activate.ps1
+
+# how to deactivate :
+#                   deactivate

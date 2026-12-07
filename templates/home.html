@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIAMOND LUXE | Royal 3D AI Valuation & Vault</title>
+    <link rel="stylesheet" href="/static/css/home.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+<!-- FULLSCREEN 3D ROTATING DIAMOND BACKGROUND -->
+<canvas id="diamond-bg"></canvas>
+
+<div class="page-content">
+
+    <!-- ROYAL SHIMMER TICKER -->
+    <div class="royal-ticker">
+        <div class="ticker-track">
+            <span>✦ GIA & IGI STANDARD AI VALUATION</span>
+            <span>✦ LIVE ₹ INR & $ USD CONVERSION</span>
+            <span>✦ PRIVATE BUY & SELL VAULT</span>
+            <span>✦ INSTANT OFFICIAL PDF QUOTATIONS</span>
+            <span>✦ GIA & IGI STANDARD AI VALUATION</span>
+            <span>✦ LIVE ₹ INR & $ USD CONVERSION</span>
+            <span>✦ PRIVATE BUY & SELL VAULT</span>
+            <span>✦ INSTANT OFFICIAL PDF QUOTATIONS</span>
+        </div>
+    </div>
+
+    <!-- FLOATING NAVBAR -->
+    <header class="navbar">
+        <div class="logo">
+            <span class="logo-gem">❖</span>
+            DIAMOND<span>LUXE.</span>
+        </div>
+        <nav>
+            <a href="/">Home</a>
+            <a href="#pillars">Experience</a>
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+        </nav>
+        <a href="/dashboard" class="vault-btn">Enter Vault</a>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="royal-crest">
+            <span>❖</span> HAUTE JOAILLERIE • ARTIFICIAL INTELLIGENCE <span>❖</span>
+        </div>
+
+        <h1>
+            Where <span>Timeless Royalty</span><br>
+            Meets Precision Valuation.
+        </h1>
+
+        <p class="hero-sub">
+            Discover the exact worth of every carat through our Machine Learning valuation engine.
+            Trade certified diamonds, generate luxury PDF quotations, and manage your private vault in real time.
+        </p>
+
+        <div class="hero-actions">
+            <a href="/register" class="btn-royal-gold">Begin Valuation →</a>
+            <a href="/login" class="btn-royal-glass">Member Access</a>
+        </div>
+
+        <!-- LIVE LUXURY METRICS BAR -->
+        <div class="metrics-bar">
+            <div class="metric-item">
+                <h3>18+</h3>
+                <p>Gemological Specs</p>
+            </div>
+            <div class="metric-item">
+                <h3>₹ / $</h3>
+                <p>One-Click Currency</p>
+            </div>
+            <div class="metric-item">
+                <h3>PDF</h3>
+                <p>Instant Quotations</p>
+            </div>
+            <div class="metric-item">
+                <h3>360°</h3>
+                <p>Private Vault CRUD</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROYAL PILLARS -->
+    <section class="royal-section" id="pillars">
+        <p class="section-label">THE DIAMOND LUXE SIGNATURE</p>
+        <h2>Crafted For <span>Connoisseurs & Merchants</span></h2>
+
+        <div class="pillars-grid">
+            <div class="royal-card">
+                <div class="card-num">01 / VALUATION</div>
+                <div class="card-icon">◇</div>
+                <h3>AI Price Intelligence</h3>
+                <p>Analyze Carat, Cut, Color, Clarity, Fluorescence, and exact millimeter dimensions for instant ML valuation with history & side-by-side comparison.</p>
+            </div>
+
+            <div class="royal-card">
+                <div class="card-num">02 / MARKETPLACE</div>
+                <div class="card-icon">✧</div>
+                <h3>Curated Buy & Sell</h3>
+                <p>Upload high-resolution diamond photography, view live AI-suggested pricing, set your custom selling price, and trade seamlessly.</p>
+            </div>
+
+            <div class="royal-card">
+                <div class="card-num">03 / ANALYTICS</div>
+                <div class="card-icon">◈</div>
+                <h3>Executive Vault</h3>
+                <p>Track total inventory value, monthly sales charts, available vs. sold stones, and complete CRUD inventory control from one luxury dashboard.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="logo">
+            <span class="logo-gem">❖</span>
+            DIAMOND<span>LUXE.</span>
+        </div>
+        <p>© 2026 DIAMOND LUXE • HAUTE JOAILLERIE & AI INTELLIGENCE</p>
+    </footer>
+
+</div>
+
+<!-- THREE.JS 3D ROTATING ROYAL DIAMOND BACKGROUND -->
+<script>
+(function initRoyalDiamondScene() {
+    const canvas = document.getElementById("diamond-bg");
+    if (!canvas || typeof THREE === "undefined") return;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.z = 7.2;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    // 1. MASTER BRILLIANT-CUT 3D DIAMOND GROUP
+    const diamondGroup = new THREE.Group();
+
+    const crownGeo = new THREE.CylinderGeometry(1.15, 2.05, 0.68, 16);
+    const pavilionGeo = new THREE.ConeGeometry(2.05, 2.45, 16);
+    pavilionGeo.rotateX(Math.PI);
+
+    // Crystal Glass Material
+    const crystalMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe6f7ff,
+        metalness: 0.25,
+        roughness: 0.04,
+        transmission: 0.55,
+        transparent: true,
+        opacity: 0.42,
+        flatShading: true,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.05
+    });
+
+    // Crisp Golden Facet Edges (No ugly diagonal lines!)
+    const edgeMat = new THREE.LineBasicMaterial({
+        color: 0xf5d78e,
+        transparent: true,
+        opacity: 0.65
+    });
+
+    const crownMesh = new THREE.Mesh(crownGeo, crystalMat);
+    crownMesh.position.y = 0.34;
+    const crownEdges = new THREE.LineSegments(new THREE.EdgesGeometry(crownGeo), edgeMat);
+    crownEdges.position.y = 0.34;
+
+    const pavilionMesh = new THREE.Mesh(pavilionGeo, crystalMat);
+    pavilionMesh.position.y = -1.225;
+    const pavilionEdges = new THREE.LineSegments(new THREE.EdgesGeometry(pavilionGeo), edgeMat);
+    pavilionEdges.position.y = -1.225;
+
+    diamondGroup.add(crownMesh, crownEdges, pavilionMesh, pavilionEdges);
+    diamondGroup.position.y = 0.35;
+    scene.add(diamondGroup);
+
+    // 2. DUAL GOLDEN ROYAL ORBIT RINGS
+    const ring1Geo = new THREE.TorusGeometry(3.05, 0.014, 16, 120);
+    const ring1Mat = new THREE.MeshBasicMaterial({ color: 0xe5c171, transparent: true, opacity: 0.42 });
+    const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
+    ring1.rotation.x = Math.PI / 2.4;
+    ring1.rotation.y = 0.25;
+    scene.add(ring1);
+
+    const ring2Geo = new THREE.TorusGeometry(3.45, 0.008, 16, 120);
+    const ring2Mat = new THREE.MeshBasicMaterial({ color: 0xb8e2ff, transparent: true, opacity: 0.25 });
+    const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
+    ring2.rotation.x = -Math.PI / 2.8;
+    ring2.rotation.y = -0.35;
+    scene.add(ring2);
+
+    // 3. 600+ FLOATING GOLD & DIAMOND SPARKLE PARTICLES
+    const pCount = 650;
+    const pPositions = new Float32Array(pCount * 3);
+    const pColors = new Float32Array(pCount * 3);
+    const cGold = new THREE.Color("#f5d78e");
+    const cIce = new THREE.Color("#cceeff");
+
+    for (let i = 0; i < pCount; i++) {
+        pPositions[i * 3] = (Math.random() - 0.5) * 20;
+        pPositions[i * 3 + 1] = (Math.random() - 0.5) * 16;
+        pPositions[i * 3 + 2] = (Math.random() - 0.5) * 14;
+
+        const c = Math.random() > 0.35 ? cGold : cIce;
+        pColors[i * 3] = c.r;
+        pColors[i * 3 + 1] = c.g;
+        pColors[i * 3 + 2] = c.b;
+    }
+
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute("position", new THREE.BufferAttribute(pPositions, 3));
+    pGeo.setAttribute("color", new THREE.BufferAttribute(pColors, 3));
+    const pMat = new THREE.PointsMaterial({ size: 0.045, vertexColors: true, transparent: true, opacity: 0.85 });
+    const particles = new THREE.Points(pGeo, pMat);
+    scene.add(particles);
+
+    // 4. ROYAL LIGHTING
+    const goldLight = new THREE.PointLight(0xffe19c, 4.0, 25);
+    goldLight.position.set(5, 6, 6);
+    const iceLight = new THREE.PointLight(0x7dd3fc, 3.2, 25);
+    iceLight.position.set(-5, -4, 5);
+    const ambient = new THREE.AmbientLight(0xffffff, 0.8);
+    scene.add(goldLight, iceLight, ambient);
+
+    // Mouse Parallax
+    let mouseX = 0, mouseY = 0;
+    document.addEventListener("mousemove", (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 1.4;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 1.0;
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+
+        // Continuous Smooth 360° Diamond Rotation + Gentle Float
+        diamondGroup.rotation.y += 0.007;
+        diamondGroup.rotation.x += (mouseY * 0.28 - diamondGroup.rotation.x) * 0.04;
+        diamondGroup.rotation.z += (-mouseX * 0.18 - diamondGroup.rotation.z) * 0.04;
+        diamondGroup.position.y = 0.35 + Math.sin(t * 1.3) * 0.16;
+
+        // Orbit Rings & Stardust Drift
+        ring1.rotation.z -= 0.003;
+        ring2.rotation.z += 0.0022;
+        particles.rotation.y += 0.0007;
+        particles.rotation.x += 0.0003;
+
+        camera.position.x += (mouseX * 0.4 - camera.position.x) * 0.03;
+        camera.position.y += (-mouseY * 0.3 - camera.position.y) * 0.03;
+        camera.lookAt(0, 0, 0);
+
+        renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+})();
+
+// 3D TILT EFFECT ON ROYAL CARDS
+document.querySelectorAll(".royal-card").forEach(card => {
+    card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rotX = ((y / rect.height) - 0.5) * -10;
+        const rotY = ((x / rect.width) - 0.5) * 10;
+        card.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-6px)`;
+    });
+    card.addEventListener("mouseleave", () => {
+        card.style.transform = "perspective(1000px) rotateX(0) rotateY(0) translateY(0)";
+    });
+});
+</script>
+
+</body>
+</html>

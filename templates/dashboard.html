@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Diamond Luxe</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <canvas id="diamond-bg"></canvas>
+
+<header class="navbar">
+    <div class="logo"><a href="/dashboard">DIAMOND<span>LUXE.</span></a></div>
+    <nav>
+        <a href="/dashboard" style="color: var(--gold);">Dashboard</a>
+        <a href="/predict">Predict</a>
+        <a href="/buy">Buy</a>
+        <a href="/sell">Sell</a>
+        <a href="/inventory">Inventory</a>
+    </nav>
+    <button class="nav-btn" onclick="logout()">Logout</button>
+</header>
+
+<div class="page-container">
+    <div class="page-header">
+        <h1>Business <span>Dashboard</span></h1>
+        <div class="currency-toggle">
+            <button id="btnINR" class="active" onclick="setCurrency('INR')">₹ INR</button>
+            <button id="btnUSD" onclick="setCurrency('USD')">$ USD</button>
+        </div>
+    </div>
+
+    <!-- 5 KPI Cards -->
+    <div class="kpi-grid">
+        <div class="kpi-card"><span>Total Diamonds</span><h2 id="kpiDiamonds">0</h2></div>
+        <div class="kpi-card"><span>Total Inventory Value</span><h2 id="kpiValue">₹0</h2></div>
+        <div class="kpi-card"><span>Total Predictions</span><h2 id="kpiPredictions">0</h2></div>
+        <div class="kpi-card"><span>Total Sales</span><h2 id="kpiSales">0</h2></div>
+        <div class="kpi-card"><span>Total Customers</span><h2 id="kpiCustomers">0</h2></div>
+    </div>
+
+    <!-- Monthly Sales Chart + Inventory Overview -->
+    <div class="two-col-grid">
+        <div class="panel-card">
+            <h3>Monthly Sales Revenue</h3>
+            <canvas id="salesChart" height="120"></canvas>
+        </div>
+        <div class="panel-card">
+            <h3>Inventory Overview</h3>
+            <canvas id="inventoryChart" height="200"></canvas>
+        </div>
+    </div>
+
+    <!-- Recent Predictions & Recent Sales -->
+    <div class="two-col-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="panel-card">
+            <h3>Recent Predictions</h3>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>User</th><th>Specs</th><th>Predicted Price</th></tr>
+                    </thead>
+                    <tbody id="recentPredBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <h3>Recent Sales</h3>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Diamond</th><th>Buyer</th><th>Sale Price</th></tr>
+                    </thead>
+                    <tbody id="recentSalesBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const USD_RATE = 84.0;
+let currentCurrency = "INR";
+let dashboardData = null;
+let salesChartObj = null;
+let invChartObj = null;
+
+function formatPrice(inrVal) {
+    const val = Number(inrVal || 0);
+    if (currentCurrency === "USD") {
+        return "$ " + (val / USD_RATE).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    }
+    return "₹ " + val.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
+
+function setCurrency(curr) {
+    currentCurrency = curr;
+    document.getElementById("btnINR").classList.toggle("active", curr === "INR");
+    document.getElementById("btnUSD").classList.toggle("active", curr === "USD");
+    if (dashboardData) renderDashboard(dashboardData);
+}
+
+async function loadDashboard() {
+    const res = await fetch("/dashboard/stats");
+    if (!res.ok) { window.location.href = "/login"; return; }
+    dashboardData = await res.json();
+    renderDashboard(dashboardData);
+}
+
+function renderDashboard(data) {
+    document.getElementById("kpiDiamonds").innerText = data.kpis.total_diamonds;
+    document.getElementById("kpiValue").innerText = formatPrice(data.kpis.total_inventory_value);
+    document.getElementById("kpiPredictions").innerText = data.kpis.total_predictions;
+    document.getElementById("kpiSales").innerText = data.kpis.total_sales;
+    document.getElementById("kpiCustomers").innerText = data.kpis.total_customers;
+
+    // Recent Predictions
+    document.getElementById("recentPredBody").innerHTML = data.recent_predictions.map(p => `
+        <tr>
+            <td>${p.full_name}</td>
+            <td>${p.Carat}ct ${p.Shape} (${p.Color}/${p.Clarity})</td>
+            <td style="color: var(--gold); font-weight:600;">${formatPrice(p.Predicted_Price)}</td>
+        </tr>
+    `).join("") || "<tr><td colspan='3'>No predictions yet.</td></tr>";
+
+    // Recent Sales
+    document.getElementById("recentSalesBody").innerHTML = data.recent_sales.map(s => `
+        <tr>
+            <td>${s.title}</td>
+            <td>${s.buyer_name}</td>
+            <td style="color: #4ade80; font-weight:600;">${formatPrice(s.sale_price)}</td>
+        </tr>
+    `).join("") || "<tr><td colspan='3'>No sales yet.</td></tr>";
+
+    // Monthly Sales Chart
+    const mLabels = data.monthly_sales.map(m => m.month);
+    const mValues = data.monthly_sales.map(m => currentCurrency === "USD" ? (m.revenue / USD_RATE) : m.revenue);
+    if (salesChartObj) salesChartObj.destroy();
+    salesChartObj = new Chart(document.getElementById("salesChart"), {
+        type: "bar",
+        data: {
+            labels: mLabels.length ? mLabels : ["No Sales"],
+            datasets: [{ label: `Sales (${currentCurrency})`, data: mValues.length ? mValues : [0], backgroundColor: "#d6b36a", borderRadius: 6 }]
+        },
+        options: { plugins: { legend: { labels: { color: "#f5f3ee" } } }, scales: { x: { ticks: { color: "#a3a8b2" } }, y: { ticks: { color: "#a3a8b2" } } } }
+    });
+
+    // Inventory Overview Chart
+    const invLabels = data.inventory_overview.map(i => i.status);
+    const invCounts = data.inventory_overview.map(i => i.count);
+    if (invChartObj) invChartObj.destroy();
+    invChartObj = new Chart(document.getElementById("inventoryChart"), {
+        type: "doughnut",
+        data: {
+            labels: invLabels.length ? invLabels : ["Empty"],
+            datasets: [{ data: invCounts.length ? invCounts : [1], backgroundColor: ["#4ade80", "#f87171", "#d6b36a"] }]
+        },
+        options: { plugins: { legend: { labels: { color: "#f5f3ee" } } } }
+    });
+}
+
+async function logout() {
+    await fetch("/user/logout", { method: "POST" });
+    window.location.href = "/login";
+}
+
+loadDashboard();
+</script>
+    <script src="/static/js/royal3d.js"></script>
+</body>
+</html>

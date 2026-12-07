@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Diamond Luxe</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <canvas id="diamond-bg"></canvas>
+<header class="navbar">
+    <div class="logo"><a href="/">DIAMOND<span>LUXE.</span></a></div>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/login">Login</a>
+    </nav>
+</header>
+
+<div class="auth-wrapper">
+    <div class="auth-box">
+        <h2>Create Account</h2>
+        <p class="sub">Join Diamond Luxe for AI valuation & trading.</p>
+
+        <form id="registerForm">
+            <input type="text" name="full_name" placeholder="Full Name" required>
+            <input type="email" name="email" placeholder="Email Address" required>
+            <input type="tel" name="mobile" placeholder="Mobile Number">
+            <input type="password" name="password" placeholder="Create Password (min 8 chars)" minlength="8" required>
+            <button type="submit" class="gold-btn full-btn">Register →</button>
+        </form>
+
+        <div id="registerMessage" class="message"></div>
+
+        <div class="auth-links">
+            <span>Already have an account?</span>
+            <a href="/login">Login Here</a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById("registerForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const res = await fetch("/user/register", { method: "POST", body: formData });
+    const data = await res.json();
+    document.getElementById("registerMessage").innerText = data.message;
+    if (res.ok) {
+        setTimeout(() => window.location.href = "/login", 1200);
+    }
+});
+</script>
+    <script src="/static/js/royal3d.js"></script>
+</body>
+</html>
